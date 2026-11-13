@@ -136,6 +136,21 @@
 <div id="toasts" aria-live="polite"></div>
 <div id="tips"></div>
 
+<!-- Ctrl+Shift+F opens "Report a bug" from anywhere, even if the game itself is stuck -->
+<script>
+  addEventListener('keydown', (e) => {
+    if (!e.ctrlKey || !e.shiftKey || e.altKey || e.metaKey || e.key.toLowerCase() !== 'f') return;
+    const fb = document.getElementById('report');
+    if (!fb?.getAttribute('repo') || document.activeElement === fb) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    try { window.reportShortcut?.(); } catch {}   // the game pauses, if it still can
+    fb.open();
+  }, true);
+</script>
+<script type="module" src="vendor/gh-feedback.js"></script>
 <script type="module" src="src/main.js"></script>
+<gh-feedback id="report" trigger="none" repo="zeveck/barbarain" template="bug.yml"
+  types="bug,feature" theme="dark" color="#a8322a"></gh-feedback>
 </body>
 </html>

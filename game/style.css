@@ -521,6 +521,8 @@ body:has(#overlay:not([hidden])) #tips.in-modal { top: auto; bottom: calc(env(sa
 }
 body.layout-landscape .modal.pause .m-body { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
 body.layout-landscape .modal.pause .btn.wide { margin: 4px 0; }
+/* an odd button out (Quit to title, below "Report a bug") takes the whole last row */
+body.layout-landscape .modal.pause .btn.wide:last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (max-width: 380px) { .st-b { padding: 6px 6px; font-size: 12px; } }
 
 /* Short screens (a phone held sideways): the title and game-over screens fit
@@ -543,3 +545,16 @@ body.layout-landscape .modal.pause .btn.wide { margin: 4px 0; }
 .slot-no.auto { width: auto; padding: 0 5px; font-size: 11px; letter-spacing: 0.5px; }
 /* a phone panel (Items, Journal, Map…) covers the story: tips about the story wait until it closes */
 body.panel-open:not(.layout-desktop) #tips:not(.in-modal) { display: none; }
+
+/* ---------------------------------------------------------------- "Report a bug" form (vendor/gh-feedback.js)
+   Leather, bronze and parchment like the game's own windows; the text boxes
+   take selection and typing (the page's no-select rule would stop iPhones). */
+gh-feedback {
+  -webkit-user-select: text; user-select: text; touch-action: auto;
+  font-family: var(--ui);
+  --gh-feedback-bg: var(--leather);
+  --gh-feedback-text: var(--ink);
+  --gh-feedback-border: var(--bronze);
+  --gh-feedback-input-bg: #1c130c;
+}
+.set-report { margin-top: 12px; }
