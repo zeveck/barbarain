@@ -51,6 +51,8 @@ armor and charms, with filters, sorting, a side-by-side compare, one-tap
 - **Panels:** Items, Party, Journal and Map (`I`, `P`, `J`, `M`). The Map
   fast-travels to places you've been.
 - **Pause, save and settings:** ☰ or Esc. **Mute:** 🔊 or Ctrl+M.
+- **Found a bug?** Pause and pick "Report a bug", or press Ctrl+Shift+F (you'll
+  need a GitHub account).
 - **On a phone,** hold it upright (sideways works too) and use the tabs at the
   bottom. You can install it from your browser's menu to play full screen,
   even offline.
@@ -80,7 +82,7 @@ animation, music and sound with these plugins, built it, and play-tested it:
 - [audiogen](https://github.com/zeveck/audiogen): ten pieces of music and
   about 36 sound effects and ambient loops
 
-Later it was changed with one more request, `/gamegen --change add two alternate endings, one unlocked by a choice in chapter III`, which added the choice in chapter III, the final choice, two new endings and three new key-art scenes. A second, `/gamegen --change add three optional side quests, including an arena in Shadizar`, added the Pit of the Maul, the Drowned Articles and the Jackal's Wager, with a new arena painting, three new characters and a crowd cheer.
+Later it was changed with three more requests. The first, `/gamegen --change add two alternate endings, one unlocked by a choice in chapter III`, added the choice in chapter III, the final choice, two new endings and three new key-art scenes. A second, `/gamegen --change add three optional side quests, including an arena in Shadizar`, added the Pit of the Maul, the Drowned Articles and the Jackal's Wager, with a new arena painting, three new characters and a crowd cheer. A third, `/gamegen --feedback on --publish`, added "Report a bug" to the pause menu and settings, so players can send in bugs as GitHub issues with a picture of the scene.
 
 Kord and the other characters are original, written to evoke the heroes and
 villains of Robert E. Howard's stories and the films; the places and gods

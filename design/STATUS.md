@@ -10,6 +10,7 @@
 - Budget: $20 (default)
 - Rounds: 2
 - Folder: the project root (was empty apart from settings)
+- Feedback: on
 
 ## Available
 - OPENAI_API_KEY ok (imagegen2, anim8gen)
@@ -56,5 +57,12 @@ Request: `/gg:gamegen --change add three optional side quests, including an aren
 - [x] Play-test: sq1-pit-straight, sq1-pit-dive, sq2-articles, sq3-jackal pass; all 5 chapters + ch1-touch + continuous + endings pass; dod-check 52/45/53/46/46; validate 0/0; battle-test 23/23. Sim: e5_thulamon median 5 rounds vs target 6-10 (pre-existing, unchanged by these changes)
 - [x] Wrap up: README + screenshots (desktop-pit, phone-journal-side-quest), report
 
+## Change 3 (2026-11-13): "Report a bug"
+Request: `/gamegen --feedback on --publish --no-confirm` (run for the owner on 2026-11-13).
+- [x] Build: vendor/gh-feedback.js (bundled copy, unchanged); `<gh-feedback repo="zeveck/barbarain">` in the game's leather/bronze/crimson; "Report a bug" in the pause menu and Settings (Settings is reachable from the title); Ctrl+Shift+F (F is not a game key: the game uses I/P/J/M, A, R, digits, arrows, Space, Enter, Esc, /, Ctrl+M) in its own script before the game, listed in How to play; the game takes no input while the form is open; scene picture taken on pause (3x), cleared on resume; flat details (place, battle, party, level, goals, errors); `fb.openLink` in the desktop app; .github/ISSUE_TEMPLATE/bug.yml
+- [x] Play-test: feedback.md checks 1-7 and 9 at 1280x720, iPhone 15 upright and sideways; no console errors. The recorded solution scripts live in the git-ignored tools/ folder and aren't in this copy of the repo, so instead the opening of chapter I (typed commands, the brawl on Auto) and a look round each of chapters II-V by keys and typed commands were played with opens counted: 0 accidental opens
+- [x] Publish: label player-report, issues on, pushed and deployed
+
 ## Published
 - 2026-10-31: live at https://barbarain.synapticnoise.com/ (repo zeveck/barbarain), listed at the top of synapticnoise.com.
+- 2026-11-13: updated with "Report a bug" (Change 3).
