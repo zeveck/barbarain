@@ -66,3 +66,4 @@ Request: `/gamegen --feedback on --publish --no-confirm` (run for the owner on 2
 ## Published
 - 2026-10-31: live at https://barbarain.synapticnoise.com/ (repo zeveck/barbarain), listed at the top of synapticnoise.com.
 - 2026-11-13: updated with "Report a bug" (Change 3).
+- 2026-11-14: Report a bug: updated to the fixed form (gh-feedback 2026.11.14).
