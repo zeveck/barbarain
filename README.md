@@ -53,6 +53,17 @@ armor and charms, with filters, sorting, a side-by-side compare, one-tap
 - **Pause, save and settings:** ☰ or Esc. **Mute:** 🔊 or Ctrl+M.
 - **Found a bug?** Pause and pick "Report a bug", or press Ctrl+Shift+F (you'll
   need a GitHub account).
+- **Controller:** plug in a PS5 controller (USB or Bluetooth) and press any
+  button; it works best in Chrome or Edge. Xbox, Switch and other controllers
+  work too, with their own button names.
+  - **Left stick or d-pad:** move the highlight over people, things and exits.
+    **✕:** choose. **○:** back. **Right stick:** scroll the story.
+  - **□:** say or do anything: build a command from words, or spell one out
+    with the on-screen letters. **△:** your bag.
+  - **L1, R1:** Items, Party, Journal and Map. **Create:** Journal.
+    **Options:** pause.
+  - **In a fight:** L1, R1 change the target, □ repeats, △ turns Auto on
+    and off.
 - **On a phone,** hold it upright (sideways works too) and use the tabs at the
   bottom. You can install it from your browser's menu to play full screen,
   even offline.

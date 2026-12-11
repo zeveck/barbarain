@@ -73,7 +73,7 @@ export function layout() {
   if (mode === 'portrait') {
     const innerW = W - safeL - safeR;
     const banner = $('#banner').hidden ? 0 : $('#banner').offsetHeight;
-    const cmd = $('#cmdform').offsetHeight;
+    const cmd = $('#cmdform').offsetHeight + ($('#padbar')?.offsetHeight || 0);
     const tabs = R.inBattle ? 0 : 52;
     const area = H - safeT - safeB - 36 - (kb ? 0 : 180) - banner - cmd - tabs;
     const cap = replies ? Math.max(112, Math.floor(area * 0.58)) : busy ? 112 : 140;
@@ -386,6 +386,7 @@ const TIPS = {
 };
 // UI wording for the pointer in use: "Tap" on touch screens, "Click" with a mouse.
 export function tapWords(s) {
+  if (R.padOn) return R.padWords(s);   // a controller (padplay.js)
   if (matchMedia('(pointer: coarse)').matches) return s;
   return String(s).replace(/\b([Tt])ap(s|ped|ping)?\b/g, (m, t, end) => (t === 'T' ? 'Click' : 'click') + ({ s: 's', ped: 'ed', ping: 'ing' }[end] || ''));
 }
@@ -393,7 +394,7 @@ export function tip(id) {
   if (!TIPS[id] || SETTINGS.tips[id]) return;
   SETTINGS.tips[id] = true; saveSettings();
   const box = $('#tips');
-  const t = el('div', { class: 'tip', role: 'status' }, el('span', { class: 'tip-i' }, '?'), el('span', {}, tapWords(typeof TIPS[id] === 'function' ? TIPS[id]() : TIPS[id])),
+  const t = el('div', { class: 'tip', role: 'status' }, el('span', { class: 'tip-i' }, '?'), R.padOn && R.padTip(id) ? el('span', { html: R.padTip(id) }) : el('span', {}, tapWords(typeof TIPS[id] === 'function' ? TIPS[id]() : TIPS[id])),
     el('button', { class: 'tip-x', 'aria-label': 'Dismiss', onclick: () => { t.remove(); placeNotes(); } }, '✕'));
   box.innerHTML = ''; box.append(t);
   box.classList.toggle('in-modal', modals.length > 0);   // a tip about a modal (the shop's) shows over it; others wait hidden until it closes

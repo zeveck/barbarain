@@ -11,6 +11,7 @@
 - Rounds: 2
 - Folder: the project root (was empty apart from settings)
 - Feedback: on
+- Gamepad: yes
 
 ## Available
 - OPENAI_API_KEY ok (imagegen2, anim8gen)
@@ -63,7 +64,13 @@ Request: `/gamegen --feedback on --publish --no-confirm` (run for the owner on 2
 - [x] Play-test: feedback.md checks 1-7 and 9 at 1280x720, iPhone 15 upright and sideways; no console errors. The recorded solution scripts live in the git-ignored tools/ folder and aren't in this copy of the repo, so instead the opening of chapter I (typed commands, the brawl on Auto) and a look round each of chapters II-V by keys and typed commands were played with opens counted: 0 accidental opens
 - [x] Publish: label player-report, issues on, pushed and deployed
 
+## Change 4 (2026-12-11): controller support
+Request: `--gamepad` ("Do --gamepad everywhere").
+- [x] Build: game/src/gamepad.js (reading a controller, button names and shapes) and game/src/padplay.js (what the buttons do; the "Say or do…" sheet for typed commands). It never lists a word the player has to think of: shouting and passwords are spelled out on its letters.
+- [x] Play-test with a pretend controller: the walkthrough's whole-game route to the end (the password and the roar spelled on the letters), in two legs joined by the autosave; every screen at desktop and phone sizes. Without a controller, play is identical except the title's "Click, or press any button".
+
 ## Published
 - 2026-10-31: live at https://barbarain.synapticnoise.com/ (repo zeveck/barbarain), listed at the top of synapticnoise.com.
 - 2026-11-13: updated with "Report a bug" (Change 3).
 - 2026-11-14: Report a bug: updated to the fixed form (gh-feedback 2026.11.14).
+- 2026-12-11: updated with controller support (`--gamepad`).

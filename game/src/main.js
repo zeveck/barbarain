@@ -11,6 +11,7 @@ import * as Audio from './audio.js';
 import * as A from './actions.js';
 import * as P from './parser.js';
 import * as D from './dialogue.js';
+import * as Pad from './padplay.js';
 
 const $ = s => document.querySelector(s);
 const el = UI.el;
@@ -38,6 +39,7 @@ async function boot() {
   Scene.init($('#scene'), onSceneTap);
   UI.initLog();
   bindHooks(); bindACT(); bindChrome(); bindKeys();
+  Pad.initPad({ begin: titleBegin, pause: openPauseMenu, paused: () => !!pauseModal, bag: quickBag, closePopover, battle: () => BattleUI, report: document.getElementById('report') });
   const relayout = () => { UI.layout(); UI.fitRoomName(); };
   addEventListener('resize', relayout);
   addEventListener('orientationchange', () => setTimeout(relayout, 120));
@@ -68,7 +70,7 @@ function applySettings() {
 let unlocked = false;
 function unlockOnce() {
   if (unlocked) return; unlocked = true;
-  Audio.unlock();
+  if (Pad.soundAllowed()) Audio.unlock();
 }
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, unlockOnce, { capture: true, passive: true }));
 // touchstart/pointerdown don't count as a gesture on every phone browser:
@@ -1189,6 +1191,7 @@ function openHowTo() {
       card(UI.iconURL('sword'), 'Fight', 'Battles are turn-based. Every command acts on the target named on the button. Defend when a foe announces a big move. Auto fights for you.'),
       card(UI.iconURL('scroll'), 'Stuck?', 'The Journal lists your goals with three hints each, and "Ask the party" gets an opinion. Wrong ideas never kill you; they just get you a remark.'),
       card(UI.iconURL('document'), 'Keyboard', 'Type commands like "look lamp", "use oil on rag", "give wine to bolo", "n". Numbers pick choices. I/P/J/M open panels, / focuses the command line, Esc pauses, Ctrl+M mutes.' + (showReport ? ' Ctrl+Shift+F reports a bug.' : '')),
+      ...[Pad.howToCard()].filter(Boolean),
     );
   } });
 }
@@ -1220,7 +1223,7 @@ function installDebugHook() {
       waitingContinue: D.waitingContinue(),
       things: R.screen === 'game' ? A.things().map(t => t.id) : [],
       exits: R.screen === 'game' ? A.exits().map(e => ({ dir: e.dir, to: e.to, open: A.exitOpen(A.curRoom(), e) })) : [],
-      layout: UI.getLayout(), panel: UI.panelName,
+      layout: UI.getLayout(), panel: UI.panelName, ...Pad.padState(),
     }),
     levels: () => 5,
     goToLevel: (n, opts = {}) => {

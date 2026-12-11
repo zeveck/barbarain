@@ -370,9 +370,13 @@ export function equipItem(mid, itemId, slot) {
 export function startTargeting(itemId, verb = 'use') {
   R.targeting = { item: itemId, verb };
   UI.setPanel('play');
-  UI.setBanner(UI.tapWords(`${verb === 'give' ? 'Giving' : 'Using'}: <b>${UI.esc(Inv.itemName(itemId))}</b> · tap a target`));
+  targetBanner();
   UI.tip('use');
   hooks.refresh();
+}
+export function targetBanner() {
+  const { item: itemId, verb } = R.targeting;
+  UI.setBanner(UI.tapWords(`${verb === 'give' ? 'Giving' : 'Using'}: <b>${UI.esc(Inv.itemName(itemId))}</b> · tap a target`));
 }
 export function cancelTargeting() {
   if (!R.targeting) return false;

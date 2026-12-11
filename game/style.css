@@ -558,3 +558,52 @@ gh-feedback {
   --gh-feedback-input-bg: #1c130c;
 }
 .set-report { margin-top: 12px; }
+
+/* ---------------------------------------------------------------- controllers (padplay.js): nothing here shows until one is used */
+#padbar, #padnote { display: none; }
+body.pad #cmdform { display: none !important; }
+body.pad #padbar { display: flex; align-items: center; gap: 4px 16px; min-height: 45px; padding: 5px 12px; overflow: hidden; white-space: nowrap; background: #100a06; border-top: 1px solid #3a2a18; font-family: var(--ui); font-size: 14px; color: var(--ink-dim); }
+body.pad.layout-portrait #padbar { grid-area: cmd; }
+body.pad.layout-desktop #padbar { grid-area: cmd; padding: 5px 24px; }
+body.pad.layout-portrait #padbar, body.pad.layout-landscape #padbar { min-height: 0; height: 32px; gap: 0 10px; padding: 3px 8px; font-size: 12px; flex-wrap: wrap; align-content: flex-start; row-gap: 12px; }   /* what doesn't fit wraps out of sight, whole */
+.ph { display: inline-flex; align-items: center; gap: 4px; }
+.pb { display: inline-flex; align-items: center; justify-content: center; min-width: 1.65em; height: 1.65em; border: 1px solid var(--bronze-lt); border-radius: 1em; background: #1c130c; color: var(--ink); font-family: var(--ui); line-height: 1; vertical-align: middle; }
+.pb svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pb-word { padding: 0 0.5em; font-size: 0.9em; border-radius: 4px; white-space: nowrap; }
+body.pad .pad-at { outline: 3px solid #ffe9a8; outline-offset: 1px; box-shadow: 0 0 0 5px rgba(0, 0, 0, 0.6), 0 0 14px 4px rgba(255, 205, 100, 0.7); }
+body.pad .seg-b.pad-at, body.pad .st-b.pad-at, body.pad .bt-opt.pad-at, body.pad .bt-ally.pad-at { outline-offset: -3px; box-shadow: none; }   /* inside: their rows clip */
+body.pad svg .pad-at { outline: none; }
+body.pad svg .pad-at rect { stroke: #ffe9a8; stroke-width: 4; fill: #5a3d24; }
+body.pad .kw.pad-at { outline-width: 2px; outline-offset: 0; color: #ffe9b0; background: rgba(242, 180, 80, 0.2); }
+body.pad .tbtn.hl:not(.pad-at) { border-color: #7a5c2c; box-shadow: none; }
+body.pad :focus-visible:not(.pad-at) { outline: none; }
+body.pad .pop-b:focus:not(.pad-at) { background: none; }
+/* the ✕ that closes things would read as PlayStation's ✕, which chooses: show the button that closes them */
+body.pad .m-x, body.pad #banner-x { font-size: 0; }
+body.pad .tip-x { visibility: hidden; }
+body.pad .m-x::after, body.pad #banner-x::after { content: 'B'; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; font-size: 14px; border: 1px solid var(--bronze-lt); border-radius: 50%; background: #1c130c; color: var(--ink); }
+body.pad[data-pad=nintendo] .m-x::after, body.pad[data-pad=nintendo] #banner-x::after { content: 'A'; }
+body.pad[data-pad=ps] .m-x::after, body.pad[data-pad=ps] #banner-x::after { content: ''; background: #1c130c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='6.5' fill='none' stroke='%23f1e2c4' stroke-width='2.4'/%3E%3C/svg%3E") center / contain; }
+body.pad .toast-act::before { content: 'Y'; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-right: 6px; font-size: 11px; border: 1px solid currentColor; border-radius: 50%; vertical-align: middle; }
+body.pad[data-pad=nintendo] .toast-act::before { content: 'X'; }
+body.pad[data-pad=ps] .toast-act::before { content: ''; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5.5l6.5 11.5h-13z' fill='none' stroke='%23f0c15a' stroke-width='2.4'/%3E%3C/svg%3E") center / contain; }
+body.pad #padnote:not(:empty) { display: block; position: absolute; z-index: 1; left: 0; right: 0; bottom: max(44px, 6vh); margin: 0; text-align: center; font-family: var(--ui); font-size: 14px; color: #e8d6b4; text-shadow: 0 1px 2px #000, 0 0 8px #000; }
+.pad-lost { color: var(--gold); margin: 0 0 8px; text-align: center; }
+.how-btns { display: grid; gap: 6px; } .how-btns .ph { align-items: flex-start; }
+/* "Say or do…": at the side on a computer, so the story stays in sight; a sheet on a phone */
+.modal.padcmd .m-body { padding: 10px 12px 12px; }
+.pc-line { position: sticky; top: -10px; z-index: 1; display: flex; gap: 8px; align-items: baseline; padding: 9px 10px; margin-bottom: 8px; background: #1c130c; border: 1px solid #5a4424; border-radius: 3px; font-size: 17px; min-height: 42px; }
+.pc-line .prompt { color: var(--bronze-lt); }
+.pc-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pc-caret { display: inline-block; width: 2px; height: 1em; margin-left: 1px; background: var(--gold); vertical-align: -0.12em; animation: pulse 1.1s infinite; }
+.pc-words { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pc-keys, .pc-keys .pc-row { display: flex; gap: 5px; } .pc-keys { flex-direction: column; gap: 6px; }
+.pc-key { flex: 1; min-width: 0; height: 42px; background: linear-gradient(#3e2a19, #2e1f13); border: 1px solid #7a5c2c; border-radius: 4px; font-size: 18px; padding: 0; }
+.pc-wide { font-size: 14px; } .pc-send { border-color: var(--bronze-lt); background: linear-gradient(#7a2a20, #561b15); }
+.pc-help { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 13px; color: var(--ink-dim); }
+body.layout-desktop .m-wrap:has(.padcmd) { background: none; align-items: stretch; justify-content: flex-end; padding: 0 max(0px, calc((100vw - 1680px) / 2)) 0 0; }
+body.layout-desktop .modal.padcmd { width: var(--panel-w); max-height: none; border-radius: 0; border-width: 0 0 0 2px; }
+body.layout-landscape .modal.padcmd { max-height: 100%; width: min(100%, 620px); }
+body.layout-landscape .padcmd .m-head { padding: 2px 4px 2px 14px; } body.layout-landscape .padcmd .m-head h2 { font-size: 16px; } body.layout-landscape .padcmd .m-x { height: 32px; }
+body.layout-landscape .pc-line { padding: 4px 10px; min-height: 32px; margin-bottom: 6px; }
+body.layout-landscape .pc-words { grid-template-columns: repeat(4, 1fr); } body.layout-landscape .pc-key { height: 36px; } body.layout-landscape .pc-help { margin-top: 8px; }

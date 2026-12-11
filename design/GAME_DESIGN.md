@@ -84,6 +84,32 @@ pixel-art canvas, so text is crisp, readable and scrollable.
 | Pause menu (save, load, settings) | ☰ button | Escape (when nothing else is open) |
 | Mute | 🔊 button | `Ctrl+M` |
 
+### Controller (any screen)
+
+Buttons are named by position; the game shows the PlayStation, Xbox or
+Nintendo names, by the controller last used, and goes back to keys the moment
+a key, the mouse or a finger is used. Nothing changes until one is used,
+except the title's "Click, or press any button".
+
+| Action | Exploring | In battle |
+|---|---|---|
+| Left stick, d-pad | move the highlight: glowing words, chips, exits, replies, menus | move between the commands |
+| Bottom (✕) | choose (the same as clicking); hurry the text; Continue | choose; Continue |
+| Right (○) | back, cancel targeting, hurry the text | back |
+| Left (□) | "Say or do…": build a command, or spell one out | repeat |
+| Top (△) | bag; "Equip now" while its note shows | Auto on and off |
+| L1, R1 | Items, Party, Journal, Map, and back to the story | change target |
+| Right stick; L2, R2 | scroll the story, panel or menu; a page at a time | scroll the log |
+| Create | Journal | — |
+| Options | pause (and close the pause menu) | pause |
+
+**"Say or do…"** (□) builds a command from ten everyday verbs and what the
+chips, exits and bag already show, then sends it through the command line.
+L1 or R1 (or "Something else…") swaps the words for letters: ✕ letter,
+□ delete, △ space, Options send, ○ back to the words. It never lists a word
+the player has to think of: "Say…" and "Something else…" open the letters, so
+passwords and shouts are theirs to work out. Unplugging pauses the game.
+
 ### Phone (touch), portrait
 
 Planned against the **viewports** the play-test and real browsers give (not
