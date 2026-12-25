@@ -34,7 +34,7 @@ export function initPad(g) {
   $('#cmdform').after(bar);
   note = el('p', { id: 'padnote' });
   $('#scr-title').append(note);
-  if (!matchMedia('(pointer: coarse)').matches) $('#t-tap').textContent = 'Click, or press any button';
+  if (!(!/Windows NT/.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches)) $('#t-tap').textContent = 'Click, or press any button';
   R.padWords = padWords; R.padTip = padTip;
   addEventListener('keydown', e => { if (e.isTrusted && !['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) away('keyboard'); }, true);
   addEventListener('pointerdown', e => { if (e.isTrusted) away(e.pointerType === 'touch' ? 'touch' : 'keyboard'); }, true);
@@ -79,7 +79,7 @@ function words() {
   const on = R.padOn;
   if (on) { $('#t-tap').innerHTML = `${button('bottom')} Begin`; document.querySelector('.card-tap').innerHTML = `${button('bottom')} to continue`; }
   else {
-    $('#t-tap').textContent = matchMedia('(pointer: coarse)').matches ? 'Tap to begin' : 'Click, or press any button';
+    $('#t-tap').textContent = (!/Windows NT/.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches) ? 'Tap to begin' : 'Click, or press any button';
     document.querySelector('.card-tap').textContent = UI.tapWords('tap to continue');
   }
   if (R.targeting) A.targetBanner();

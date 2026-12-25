@@ -60,7 +60,7 @@ export function layout() {
   const vw = Math.round(innerWidth);
   if (vv) { if (fullH.w !== vw) { fullH.w = vw; fullH.h = 0; } fullH.h = Math.max(fullH.h, vv.height); }
   const shrunk = !vv || vv.height < fullH.h * 0.8;
-  const kb = shrunk && document.body.classList.contains('kb-open') && document.activeElement === $('#cmd') && mode !== 'desktop' && matchMedia('(pointer: coarse)').matches;   // only an on-screen keyboard needs the picture's room
+  const kb = shrunk && document.body.classList.contains('kb-open') && document.activeElement === $('#cmd') && mode !== 'desktop' && (!/Windows NT/.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches);   // only an on-screen keyboard needs the picture's room
   document.body.classList.toggle('kb-up', kb);
   const cs = getComputedStyle($('#scr-game'));   // its padding is env(safe-area-inset-*)
   const safeT = parseFloat(cs.paddingTop) || 0, safeB = parseFloat(cs.paddingBottom) || 0;
@@ -375,7 +375,7 @@ export function toast(text, kind = 'info', opts = {}) {
 // ---------------------------------------------------------------- tips
 const TIPS = {
   tap: 'Tap a glowing word to act on it.',
-  exit: () => 'Exits are in the tray below the story.' + (matchMedia('(pointer: coarse)').matches ? '' : ' Arrow keys move too.'),
+  exit: () => 'Exits are in the tray below the story.' + ((!/Windows NT/.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches) ? '' : ' Arrow keys move too.'),
   item: 'New things go in your bag: open Items to look, use or equip them.',
   battle: 'Battle! Each command hits the target named on its button.',
   use: 'Using an item: tap a person, a thing, or a chip. ✕ cancels.',
@@ -387,7 +387,7 @@ const TIPS = {
 // UI wording for the pointer in use: "Tap" on touch screens, "Click" with a mouse.
 export function tapWords(s) {
   if (R.padOn) return R.padWords(s);   // a controller (padplay.js)
-  if (matchMedia('(pointer: coarse)').matches) return s;
+  if ((!/Windows NT/.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches)) return s;
   return String(s).replace(/\b([Tt])ap(s|ped|ping)?\b/g, (m, t, end) => (t === 'T' ? 'Click' : 'click') + ({ s: 's', ped: 'ed', ping: 'ing' }[end] || ''));
 }
 export function tip(id) {
