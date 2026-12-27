@@ -74,3 +74,4 @@ Request: `--gamepad` ("Do --gamepad everywhere").
 - 2026-11-13: updated with "Report a bug" (Change 3).
 - 2026-11-14: Report a bug: updated to the fixed form (gh-feedback 2026.11.14).
 - 2026-12-11: updated with controller support (`--gamepad`).
+- 2026-12-27: "Report a bug" files straight into the repo (no GitHub account needed), on gamegen's shared vendor/report.js; holding Create opens it, so the Journal opens as Create is let go; the controller in use is followed.

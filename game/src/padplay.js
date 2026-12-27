@@ -21,6 +21,7 @@ let cur = null;          // the highlighted element
 let curScope = null;     // the scope it's in
 let inPanel = false;     // on a computer, where the side panel always shows: is the highlight in it?
 let guardUntil = 0;      // replies that have only just appeared can't be picked yet
+let createDown = false;  // Create went down where it opens the journal: it does as it's let go
 let silent = false;      // begun by controller, which browsers don't let start the sound
 let seen = false;        // a controller has been used since the page loaded
 let cmd = null;          // the "Say or do…" sheet, while it's open
@@ -36,8 +37,8 @@ export function initPad(g) {
   $('#scr-title').append(note);
   if (!(!/Windows NT/.test(navigator.userAgent) && matchMedia('(pointer: coarse)').matches)) $('#t-tap').textContent = 'Click, or press any button';
   R.padWords = padWords; R.padTip = padTip;
-  addEventListener('keydown', e => { if (e.isTrusted && !['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) away('keyboard'); }, true);
-  addEventListener('pointerdown', e => { if (e.isTrusted) away(e.pointerType === 'touch' ? 'touch' : 'keyboard'); }, true);
+  addEventListener('keydown', e => { if (!G.forReport(e) && e.isTrusted && !['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) away('keyboard'); }, true);
+  addEventListener('pointerdown', e => { if (!G.forReport(e) && e.isTrusted) away(e.pointerType === 'touch' ? 'touch' : 'keyboard'); }, true);
   // the first real key or click lets the sound start, if a controller began the game
   for (const ev of ['keydown', 'pointerup']) addEventListener(ev, e => { if (silent && e.isTrusted) { silent = false; Audio.unlock(); } }, true);
   requestAnimationFrame(tick);
@@ -111,7 +112,6 @@ let uid = 0; const ids = new WeakMap();
 const idOf = (o) => { if (!ids.has(o)) ids.set(o, ++uid); return ids.get(o); };
 
 function scope() {
-  if (G.report?.isOpen) return { id: 'report', kind: 'report', els: [] };
   const m = [...document.querySelectorAll('#overlay .m-wrap')].pop();
   if (m) {
     const c = cmd && m.contains(cmd.body);
@@ -222,6 +222,11 @@ function tick(ms) {
   const dt = Math.min(50, ms - lastMs); lastMs = ms;
   const ev = pad.poll(ms);
   if (ev.lost) lost();
+  if (G.reportOpen() || !R.padOn || ev.lost) createDown = false;
+  if (G.reportOpen()) {   // "Report a bug" reads the controller itself (but not one without the standard layout: ○ still closes it there)
+    if (!pad.standard && ev.pressed.includes(1)) window.gameReport.close();
+    return;
+  }
   if (ev.used) { take(); document.querySelectorAll('.pad-lost').forEach(e => e.remove()); }
   if (!R.padOn) return;
   const sc = scope();
@@ -234,13 +239,14 @@ function tick(ms) {
   settle(sc);
   if (ev.dir && !pad.waitLetGo) move(ev.dir, sc);
   else if (ev.pressed.length) pressed(ev.pressed[0], sc, ms);
+  // Create: a tap is the journal, as it's let go; a hold opens "Report a bug" (vendor/report.js).
+  if (createDown && !pad.held[8]) { createDown = false; journal(scope()); }
   if (ev.scroll) scrollBy(sc, ev.scroll * dt * 0.8);
   hints(ev.pressed.length ? scope() : sc);
 }
 
 function pressed(i, sc, ms) {
   const k = sc.kind;
-  if (k === 'report') { if (i === 1) G.report.close(); return; }   // a bug report needs a keyboard: the controller only closes it
   if (k === 'begin') { if (i < 4 || i === 9) G.begin(); return; }
   if (k === 'card') { if (i === 0 || i === 9) $('#scr-card').click(); return; }
   if (i === 6 || i === 7) { scrollBy(sc, (i === 6 ? -0.8 : 0.8) * (sc.scroll?.clientHeight || 0)); return; }
@@ -270,10 +276,11 @@ function pressed(i, sc, ms) {
     const names = ['play', 'items', 'party', 'journal', 'map'];
     const at = k === 'panel' ? names.indexOf(UI.panelName) : 0;
     panel(names[(at + (i === 4 ? -1 : 1) + names.length) % names.length]);
-  } else if (i === 8) panel(k === 'panel' && UI.panelName === 'journal' ? 'play' : 'journal');
+  } else if (i === 8) createDown = true;   // see tick
   else if (i === 3 && !R.acting) { if (R.targeting) A.cancelTargeting(); G.bag(); }
   else if (i === 2 && !R.acting && !UI.isTyping()) openCmd();
 }
+function journal(sc) { if (sc.kind === 'room' || sc.kind === 'panel') panel(sc.kind === 'panel' && UI.panelName === 'journal' ? 'play' : 'journal'); }
 function panel(name) {
   Audio.sfx('tap');
   if (R.targeting) A.cancelTargeting();
@@ -291,7 +298,7 @@ function hints(sc) {
     if (n !== noteHTML) { noteHTML = n; note.textContent = n; }
     return;
   }
-  if (['modal', 'cmd', 'pop', 'report'].includes(sc.kind)) return;   // the bar is behind them
+  if (['modal', 'cmd', 'pop'].includes(sc.kind)) return;   // the bar is behind them
   const L1R1 = ['l1', 'r1'];
   if (sc.kind === 'battle') h = hint('bottom', 'Choose') + hint(L1R1, 'Target') + hint('left', 'Repeat') + hint('top', 'Auto') + hint('options', 'Menu');
   else if (sc.kind === 'told' || (sc.kind === 'room' || sc.kind === 'ask') && UI.isTyping()) h = hint('bottom', 'Continue') + hint('rstick', 'Scroll') + hint('options', 'Menu');
@@ -310,7 +317,7 @@ export function howToCard() {
     el('div', { html: '<p>The left stick or d-pad moves the highlight.</p><p class="how-btns">' + [
       line('bottom', 'choose, or hurry the story along'), line('right', 'back, or cancel'), line('left', 'say or do anything: build a command, or spell one out'),
       line('top', 'bag (in battle: Auto)'), line(['l1', 'r1'], 'Items, Party, Journal, Map (in battle: change target)'),
-      line('rstick', 'scroll the story'), line('create', 'Journal'), line('options', 'pause')].join('') + '</p>'
+      line('rstick', 'scroll the story'), line('create', 'Journal'), ...(G.canReport() ? [line('create', 'held: report a bug')] : []), line('options', 'pause')].join('') + '</p>'
       + (pad.standard ? '' : '<p>Controllers work best in Chrome or Edge.</p>') })));
 }
 

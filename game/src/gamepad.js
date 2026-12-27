@@ -17,6 +17,21 @@ function stickDir(x, y, was) {
   return d;
 }
 
+// The controller in use: the last one with a button down or a stick moved (some
+// computers list one controller twice, and the first copy never changes).
+let padIndex = null;
+const lastAxes = {};
+function activePad() {
+  let pads = [];
+  try { pads = [...(navigator.getGamepads?.() || [])].filter((p) => p?.connected); } catch { /* not allowed here */ }
+  // A stick counts when it moves, not where it rests (one can rest off-center).
+  const used = pads.find((p) => p.buttons.some((b) => b.pressed)
+    || p.axes.some((a, i) => Math.abs(a - (lastAxes[p.index]?.[i] ?? a)) > 0.5));
+  for (const p of pads) if (!lastAxes[p.index] || p === used) lastAxes[p.index] = [...p.axes];
+  if (used) padIndex = used.index;
+  return pads.find((p) => p.index === padIndex) || pads[0] || null;
+}
+
 export const pad = {
   id: '', family: 'xbox', standard: true, connected: false,
   held: [], stick: null, nextRepeat: 0,
@@ -34,8 +49,7 @@ export const pad = {
   // highlight, how far to scroll, whether it was used, and whether it has just gone.
   poll(ms) {
     const out = { pressed: [], dir: null, scroll: 0, used: false, lost: false };
-    let p = null;
-    try { for (const q of navigator.getGamepads?.() || []) if (q && q.connected) { p = q; break; } } catch { /* not allowed here */ }
+    const p = activePad();
     if (!p) {
       out.lost = this.connected;
       this.connected = false; this.held = []; this.stick = null;

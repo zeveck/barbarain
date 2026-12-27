@@ -39,7 +39,7 @@ async function boot() {
   Scene.init($('#scene'), onSceneTap);
   UI.initLog();
   bindHooks(); bindACT(); bindChrome(); bindKeys();
-  Pad.initPad({ begin: titleBegin, pause: openPauseMenu, paused: () => !!pauseModal, bag: quickBag, closePopover, battle: () => BattleUI, report: document.getElementById('report') });
+  Pad.initPad({ begin: titleBegin, pause: openPauseMenu, paused: () => !!pauseModal, bag: quickBag, closePopover, battle: () => BattleUI, reportOpen, forReport, canReport: showReport });
   const relayout = () => { UI.layout(); UI.fitRoomName(); };
   addEventListener('resize', relayout);
   addEventListener('orientationchange', () => setTimeout(relayout, 120));
@@ -1041,25 +1041,18 @@ function idleTick() {
 
 // ---------------------------------------------------------------- "Report a bug" (vendor/gh-feedback.js)
 // A player's report becomes a GitHub issue in the game's repo, with a picture
-// of the scene and the game's details. Ctrl+Shift+F (index.html) opens it too.
-const fb = document.getElementById('report');
-const FEEDBACK = 'on';                                   // design/STATUS.md: Feedback: on
-const FEEDBACK_KEY = 'barbarain.feedback';
-{
-  const q = new URLSearchParams(location.search);
-  if (q.has('feedback')) {
-    try { if (q.get('feedback') === 'off') localStorage.removeItem(FEEDBACK_KEY); else localStorage.setItem(FEEDBACK_KEY, '1'); } catch {}
-  }
-}
-const showReport = !!fb?.getAttribute('repo') &&
-  (FEEDBACK === 'on' || (() => { try { return localStorage.getItem(FEEDBACK_KEY) === '1'; } catch { return false; } })());
-// the form has focus (the player is typing): the game takes no input
-const reportOpen = () => !!fb && document.activeElement === fb;
-const forReport = (e) => !!fb && (reportOpen() || !!e?.composedPath?.().includes(fb));
+// of the scene and the game's details. Ctrl+Shift+F or holding Create opens it
+// too. The plumbing (all but the menus' buttons) is vendor/report.js.
+const report = window.gameReport;
+let pauseModal = null;
+// While the form is open the player is typing: the game takes no input.
+const reportOpen = () => !!report?.isOpen();
+const forReport = (e) => reportOpen() || !!e?.composedPath?.().some(n => n.id === 'report');
+const showReport = () => !!report?.shown();
+function openReport() { Audio.sfx('tap'); report?.open(); }
 
 // The picture: the scene as it was when the game paused (not the pause menu),
 // or the current screen's painting. The pixel art is enlarged 3x, crisply.
-let pauseShot = null, pauseModal = null;
 function shotOf(cv) {
   if (!cv || !cv.width) return Promise.resolve(null);
   const big = document.createElement('canvas');
@@ -1068,47 +1061,32 @@ function shotOf(cv) {
   return new Promise((r) => big.toBlob(r, 'image/png'));
 }
 const screenCanvas = () => R.screen === 'title' ? $('#title-art') : R.screen === 'card' ? $('#card-art') : R.screen === 'game' ? $('#scene') : null;
-function snapshot() { pauseShot = shotOf(screenCanvas()); }
 
-const fbErrors = [];                                    // the last few errors
-const keepError = (m) => { fbErrors.push(String(m).replace(/\s+/g, ' ').slice(0, 200)); fbErrors.splice(0, fbErrors.length - 5); };
-addEventListener('error', (e) => { if (e.message) keepError(e.message); });
-addEventListener('unhandledrejection', (e) => keepError(e.reason?.message ?? e.reason));
-const flat = (v) => String(v ?? '').replace(/\s+/g, ' ');
-
-if (fb) {
-  fb.getScreenshot = () => pauseShot ?? shotOf(screenCanvas());
-  fb.getContext = () => {
-    const party = (S.party || []).map(p => `${p.id} ${p.hp}hp ${p.mp}mp`).join(', ');
-    const b = R.inBattle && BattleUI?.state ? BattleUI.state() : null;
-    return {
-      game: 'BarbarAIn',
-      address: location.origin + location.pathname,
-      updated: document.lastModified,
-      build: window.desktop ? `desktop app (${window.desktop.platform})` : 'web',
-      browser: navigator.userAgent,
-      screen: `${innerWidth}x${innerHeight} @${devicePixelRatio}x (${UI.getLayout()})`,
-      place: flat(R.screen === 'game' ? `${R.screen}, chapter ${S.chapter}, ${S.room} (${R.mode})` : R.screen),
-      battle: flat(b ? `${b.encounter}, round ${b.round ?? '?'}, foes: ${(b.enemies || []).map(e => `${e.name || e.id} ${e.hp}hp`).join(', ')}` : 'none'),
-      party: flat(party || 'none'),
-      level: flat(S.party ? `${partyLevel()} (${S.xp} xp), ${S.gold} silver` : ''),
-      goals: flat(Object.entries(S.journal?.obj || {}).filter(([, st]) => st === 'active').map(([id]) => id).slice(-4).join(', ') || 'none'),
-      difficulty: flat(SETTINGS.difficulty),
-      errors: fbErrors.join(' | ') || 'none',
-    };
+function reportState() {
+  const b = R.inBattle && BattleUI?.state ? BattleUI.state() : null;
+  return {
+    place: R.screen === 'game' ? `${R.screen}, chapter ${S.chapter}, ${S.room} (${R.mode})` : R.screen,
+    battle: b ? `${b.encounter}, round ${b.round ?? '?'}, foes: ${(b.enemies || []).map(e => `${e.name || e.id} ${e.hp}hp`).join(', ')}` : 'none',
+    party: (S.party || []).map(p => `${p.id} ${p.hp}hp ${p.mp}mp`).join(', ') || 'none',
+    level: S.party ? `${partyLevel()} (${S.xp} xp), ${S.gold} silver` : '',
+    goals: Object.entries(S.journal?.obj || {}).filter(([, st]) => st === 'active').map(([id]) => id).slice(-4).join(', ') || 'none',
+    difficulty: SETTINGS.difficulty, layout: UI.getLayout(), input: Pad.padState().input,
   };
-  if (window.desktop) fb.openLink = (url) => { window.open(url, '_blank'); return true; };
 }
-// The shortcut pauses the game first (taking the picture), if it still can.
-window.reportShortcut = () => { if (R.screen === 'game' && !pauseModal) openPauseMenu(); };
-function openReport() { Audio.sfx('tap'); fb?.open(); }
+report?.setup({
+  game: 'BarbarAIn', key: 'barbarain', visibility: 'on',   // design/STATUS.md: Feedback: on
+  state: reportState,
+  // Pause the usual way (taking the picture), if it isn't already.
+  pause: () => { if (R.screen === 'game' && !pauseModal) openPauseMenu(); },
+  grab: () => shotOf(screenCanvas()),
+});
 
 // ---------------------------------------------------------------- menus
 function openPauseMenu() {
   if (R.screen !== 'game') return;
   closePopover();
-  snapshot();
-  pauseModal = UI.openModal({ title: 'Paused', cls: 'pause', onClose: () => { pauseModal = null; pauseShot = null; }, body: (b, close) => {
+  report?.snapshot();
+  pauseModal = UI.openModal({ title: 'Paused', cls: 'pause', onClose: () => { pauseModal = null; report?.resumed(); }, body: (b, close) => {
     const btn = (label, fn, dis) => el('button', { class: 'btn wide', disabled: dis, onclick: () => fn(close) }, label);
     b.append(
       btn('Resume', c => c()),
@@ -1116,7 +1094,7 @@ function openPauseMenu() {
       btn('Load', () => openLoadMenu()),
       btn('Settings', () => openSettings()),
       btn('How to play', () => openHowTo()),
-      ...(showReport ? [btn('Report a bug', () => openReport())] : []),
+      ...(showReport() ? [btn('Report a bug', () => openReport())] : []),
       btn('Quit to title', async c => { if (await UI.confirm('Quit', 'Return to the title screen? Unsaved progress since your last save or room change is lost.', 'Quit', 'Stay')) { UI.closeAllModals(); showTitle(); } }),
     );
   } });
@@ -1177,7 +1155,7 @@ function openSettings() {
       el('p', { class: 'muted small' }, 'Saga is the gentler story mode: enemies have 70% of their HP and damage, and you find 25% more silver. Warrior is the full fight. Change it any time.'),
       row('Show hotspots', tog('showHotspots', applySettings)),
       row('Text size', seg('fontSize', [['s', 'S'], ['m', 'M'], ['l', 'L']], () => { applySettings(); UI.layout(); })),
-      ...(showReport ? [el('button', { class: 'btn wide set-report', onclick: () => openReport() }, 'Report a bug')] : []),
+      ...(showReport() ? [el('button', { class: 'btn wide set-report', onclick: () => openReport() }, 'Report a bug')] : []),
     );
   } });
 }
@@ -1190,7 +1168,7 @@ function openHowTo() {
       card(UI.iconURL('key'), 'Use items', UI.tapWords('Open Items (or the bag button), pick something, then Use and tap a target. Combine joins two items into one. Equipped gear counts as held.')),
       card(UI.iconURL('sword'), 'Fight', 'Battles are turn-based. Every command acts on the target named on the button. Defend when a foe announces a big move. Auto fights for you.'),
       card(UI.iconURL('scroll'), 'Stuck?', 'The Journal lists your goals with three hints each, and "Ask the party" gets an opinion. Wrong ideas never kill you; they just get you a remark.'),
-      card(UI.iconURL('document'), 'Keyboard', 'Type commands like "look lamp", "use oil on rag", "give wine to bolo", "n". Numbers pick choices. I/P/J/M open panels, / focuses the command line, Esc pauses, Ctrl+M mutes.' + (showReport ? ' Ctrl+Shift+F reports a bug.' : '')),
+      card(UI.iconURL('document'), 'Keyboard', 'Type commands like "look lamp", "use oil on rag", "give wine to bolo", "n". Numbers pick choices. I/P/J/M open panels, / focuses the command line, Esc pauses, Ctrl+M mutes.' + (showReport() ? ' Ctrl+Shift+F reports a bug.' : '')),
       ...[Pad.howToCard()].filter(Boolean),
     );
   } });

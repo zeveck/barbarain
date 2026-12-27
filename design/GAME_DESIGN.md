@@ -100,7 +100,8 @@ except the title's "Click, or press any button".
 | Top (△) | bag; "Equip now" while its note shows | Auto on and off |
 | L1, R1 | Items, Party, Journal, Map, and back to the story | change target |
 | Right stick; L2, R2 | scroll the story, panel or menu; a page at a time | scroll the log |
-| Create | Journal | — |
+| Create | Journal (as it's let go) | — |
+| Create, held for a second | Report a bug | Report a bug |
 | Options | pause (and close the pause menu) | pause |
 
 **"Say or do…"** (□) builds a command from ten everyday verbs and what the

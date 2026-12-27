@@ -51,8 +51,8 @@ armor and charms, with filters, sorting, a side-by-side compare, one-tap
 - **Panels:** Items, Party, Journal and Map (`I`, `P`, `J`, `M`). The Map
   fast-travels to places you've been.
 - **Pause, save and settings:** ☰ or Esc. **Mute:** 🔊 or Ctrl+M.
-- **Found a bug?** Pause and pick "Report a bug", or press Ctrl+Shift+F (you'll
-  need a GitHub account).
+- **Found a bug?** Pause and pick "Report a bug", or press Ctrl+Shift+F, or
+  hold Create on a controller for a second.
 - **Controller:** plug in a PS5 controller (USB or Bluetooth) and press any
   button; it works best in Chrome or Edge. Xbox, Switch and other controllers
   work too, with their own button names.
